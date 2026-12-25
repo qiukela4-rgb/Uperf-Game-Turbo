@@ -174,8 +174,8 @@ disable_userspace_boost() {
     done
 
     # xiaomi perfservice
-    stop vendor.perfservice
-    stop miuibooster
+    # [uperf-compat] stop vendor.perfservice
+    # [uperf-compat] stop miuibooster
     # stop vendor.miperf
 
     # brain service maybe not smart
@@ -185,31 +185,32 @@ disable_userspace_boost() {
     stop perfd 2>/dev/null
 
     # Qualcomm&MTK perfhal
-    perfhal_stop
+    # [uperf-compat] perfhal_stop
 
     # libperfmgr
-    stop vendor.power-hal-1-0
-    stop vendor.power-hal-1-1
-    stop vendor.power-hal-1-2
-    stop vendor.power-hal-1-3
-    stop vendor.power-hal-aidl
+    # [uperf-compat] stop vendor.power-hal-1-0
+    # [uperf-compat] stop vendor.power-hal-1-1
+    # [uperf-compat] stop vendor.power-hal-1-2
+    # [uperf-compat] stop vendor.power-hal-1-3
+    # [uperf-compat] stop vendor.power-hal-aidl
 }
 
 restart_userspace_boost() {
     # Qualcomm&MTK perfhal
-    perfhal_start
+    # [uperf-compat] perfhal_start
 
     # libperfmgr
-    start vendor.power-hal-1-0
-    start vendor.power-hal-1-1
-    start vendor.power-hal-1-2
-    start vendor.power-hal-1-3
-    start vendor.power-hal-aidl
+    # [uperf-compat] start vendor.power-hal-1-0
+    # [uperf-compat] start vendor.power-hal-1-1
+    # [uperf-compat] start vendor.power-hal-1-2
+    # [uperf-compat] start vendor.power-hal-1-3
+    # [uperf-compat] start vendor.power-hal-aidl
+    :
 }
 
 disable_userspace_thermal() {
     # yes, let it respawn
-    killall mi_thermald
+    # [uperf-compat] killall mi_thermald
     # prohibit mi_thermald use cpu thermal interface
     for i in 0 2 4 6 7; do
         local maxfreq="$(cat /sys/devices/system/cpu/cpu$i/cpufreq/cpuinfo_max_freq)"
@@ -219,7 +220,8 @@ disable_userspace_thermal() {
 
 restart_userspace_thermal() {
     # yes, let it respawn
-    killall mi_thermald
+    # [uperf-compat] killall mi_thermald
+    :
 }
 
 clear_log
@@ -258,7 +260,7 @@ BASEDIR="$(dirname "$(readlink -f "$0")")"
 
 if [ "$(is_mtk)" == "true" ]; then
    
-    stop vendor.thermal-hal-2-0.mtk
+    # [uperf-compat] stop vendor.thermal-hal-2-0.mtk
 
     lock_val "0" /sys/module/mtk_core_ctl/parameters/policy_enable
 
@@ -306,11 +308,11 @@ if [ "$(is_mtk)" == "true" ]; then
         lock_val "0" /sys/kernel/fpsgo/fbt/thrm_enable
         lock_val "300000" /sys/kernel/fpsgo/fbt/thrm_temp_th
     fi
-    killall -9 vendor.mediatek.hardware.mtkpower@1.0-service
+    # [uperf-compat] killall -9 vendor.mediatek.hardware.mtkpower@1.0-service
 fi
 
 stop vendor_tcpdump
-stop miuibooster
+# [uperf-compat] stop miuibooster
 stop mcd_service
 
-killall -9 mi_thermald
+# [uperf-compat] killall -9 mi_thermald
