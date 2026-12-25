@@ -1,5 +1,7 @@
 # HyperOS 3.0 / MTK mtkScnHanler 兼容修复
 
+> **维护者**：qiukela4-rgb（独立 fork，**非官方版本**）。原模块作者：Matt Yang（yc9559）；上游改版：yinwanxi（吟惋兮）。
+
 本仓库是 [yinwanxi/Uperf-Game-Turbo](https://github.com/yinwanxi/Uperf-Game-Turbo)（基于 [yc9559/uperf](https://github.com/yc9559/uperf)）的一个 fork，用于修复在 **MediaTek MT6895（天玑 8100）+ HyperOS 3.0（Android 15）** 上启用 uperf 后 `mtkScnHanler` 线程 100% 单核死循环的问题。
 
 ## 问题现象

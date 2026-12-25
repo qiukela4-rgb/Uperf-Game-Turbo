@@ -1,6 +1,6 @@
 {
-  "versionCode": 261113,
-  "version": "1.52 based on uperf 904",
-  "zipUrl": "https://github.com/yinwanxi/Uperf-Game-Turbo/releases/download/Uperf-Game-Turbo-1.52/Uperf_Game_Turbo-1.52.zip",
-  "changelog": "https://raw.githubusercontent.com/yinwanxi/Uperf-Game-Turbo/master/changelog.md"
+  "versionCode": 261225,
+  "version": "1.52-hyperos3-mtk-fix",
+  "zipUrl": "https://github.com/qiukela4-rgb/Uperf-Game-Turbo",
+  "changelog": "https://raw.githubusercontent.com/qiukela4-rgb/Uperf-Game-Turbo/master/README-HYPEROS3-MTK-FIX.md"
 }

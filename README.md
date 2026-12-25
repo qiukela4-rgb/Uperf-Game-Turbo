@@ -1,5 +1,7 @@
 # Uperf Game Turbo
 
+> **Fork 说明（重要）**：本仓库是 [yinwanxi/Uperf-Game-Turbo](https://github.com/yinwanxi/Uperf-Game-Turbo)（上游 [yc9559/uperf](https://github.com/yc9559/uperf)）的**独立 fork，非原版官方仓库**，由 qiukela4-rgb 维护，仅用于 HyperOS 3.0 / MTK MT6895 的 mtkScnHanler 兼容修复。原模块作者：Matt Yang（yc9559）；改版作者：yinwanxi（吟惋兮）。修复说明见 [README-HYPEROS3-MTK-FIX.md](README-HYPEROS3-MTK-FIX.md)。
+
 一个Android用户态性能控制器，实现大部分内核态升频功能，并支持更多情景识别。
 
 ## 主要功能

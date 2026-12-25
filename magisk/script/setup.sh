@@ -192,8 +192,8 @@ echo "-----------------------------------------------------"
 echo "-----------------------------------------------------"
 echo "* Uperf URL: https://github.com/yc9559/uperf/"
 echo "* Uperf Game Turbo URL: https://github.com/yinwanxi/Uperf-Game-Turbo"
-echo "* Author: Matt Yang ❤️yinwanxi❤️改"
-echo "* Version: Game Turbo1.35 based on uperf904"
+echo "* Fork: qiukela4-rgb (HyperOS3-MTK Fix); original by Matt Yang / yinwanxi"
+echo "* Version: 1.52-hyperos3-mtk-fix (based on Uperf Game Turbo 1.52)"
 echo "* Please do not destroy the Uperf running environment"
 echo "* Please prepare for heat dissipation at fast mode"
 echo "* It is better to delete termal"
@@ -204,13 +204,13 @@ echo "* Please ask the kernel author in advance"
 echo "* Please do not destroy the Uperf Game Turbo running environment!!!"
 echo "* Please do not change/switch the CPU controller yourself!!!"
 echo "* "
-echo "* ❤ yinwanxi❤️"
-echo "- Installing Uperf Game Turbo for you❤️"
+echo "* Fork maintained by qiukela4-rgb (HyperOS3-MTK Fix); original by Matt Yang / yinwanxi"
+echo "- Installing Uperf Game Turbo (HyperOS3-MTK Fix) for you"
 
 install_uperf
 #unlock_limit
-echo "* Uperf Game Turbo安装成功❤️"
-echo "* Uperf Game Turbo installed successfully❤️"
+echo "* Uperf Game Turbo (HyperOS3-MTK Fix) 安装成功"
+echo "* Uperf Game Turbo (HyperOS3-MTK Fix) installed successfully"
 #install_corp
 check_asopt
 echo "* 模块安装完成❤️"
