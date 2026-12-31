@@ -57,14 +57,20 @@ install_uperf() {
         cfgname="$(get_config_name $target)"
     fi
 
-    if [ "$cfgname" == "unsupported" ] || [ ! -f $MODULE_PATH/config/$cfgname.json ]; then
+    if [ "$cfgname" == "unsupported" ]; then
         abort "! Target [$target] not supported."
+    fi
+    if [ ! -f "$MODULE_PATH/config/$cfgname.json" ]; then
+        abort "! Target [$target] recognized as [$cfgname], but config file is missing."
     fi
 
     echo "- Uperf config is located at $USER_PATH"
-    mkdir -p $USER_PATH
-    mv -f $USER_PATH/uperf.json $USER_PATH/uperf.json.bak
-    cp -f $MODULE_PATH/config/$cfgname.json $USER_PATH/uperf.json
+    mkdir -p "$USER_PATH"
+    if [ -f "$USER_PATH/uperf.json" ]; then
+        # 保留时间戳备份，避免多次安装时 .bak 被覆盖
+        mv -f "$USER_PATH/uperf.json" "$USER_PATH/uperf.json.bak.$(date +%Y%m%d%H%M%S)"
+    fi
+    cp -f "$MODULE_PATH/config/$cfgname.json" "$USER_PATH/uperf.json"
     [ ! -e "$USER_PATH/perapp_powermode.txt" ] && cp $MODULE_PATH/config/perapp_powermode.txt $USER_PATH/perapp_powermode.txt
     rm -rf $MODULE_PATH/config
     set_perm_recursive $BIN_PATH 0 0 0755 0755 u:object_r:system_file:s0
@@ -86,9 +92,16 @@ check_asopt() {
     echo "❗ Click the volume up to confirm the update or installation"
     echo "❗ Click the volume down to cancel the update or installation (not recommended)"
     key_click=""
-    while [ "$key_click" = "" ]; do
-        key_click="$(getevent -qlc 1 | awk '{ print $3 }' | grep 'KEY_')"
+    wait_count=0
+    # getevent 在没有输入事件时会阻塞，必须加 timeout，否则 adb/无人值守安装会卡死
+    while [ "$key_click" = "" ] && [ "$wait_count" -lt 30 ]; do
+        if command -v timeout >/dev/null 2>&1; then
+            key_click="$(timeout 1 getevent -qlc 1 2>/dev/null | awk '{ print $3 }' | grep 'KEY_')"
+        else
+            key_click="$(getevent -qlc 1 2>/dev/null | awk '{ print $3 }' | grep 'KEY_')"
+        fi
         sleep 0.2
+        wait_count=$((wait_count + 1))
     done
     case "$key_click" in
         "KEY_VOLUMEUP")
@@ -159,41 +172,12 @@ fix_module_prop() {
     cp -f "$MODULE_PATH/module.prop" /data/adb/modules/uperf/module.prop
 }
 
-unlock_limit(){
-if [[ ! -d $MODPATH/system/vendor/etc/perf/ ]];then
-  dir=$MODPATH/system/vendor/etc/perf/
-  mkdir -p $dir
-fi
-
-for i in ` ls /system/vendor/etc/perf/ `
-do
-  touch $dir/$i 
-done
-}
-
 echo ""
-echo "* Uperf URL: https://github.com/yc9559/uperf/"
-echo "* Uperf Game Turbo URL: https://github.com/yinwanxi/Uperf-Game-Turbo"
-echo "* Author: Matt Yang ❤️吟惋兮❤️改"
-echo "* Version: Game Turbo1.35 based on uperf904"
-echo "* 请不要破坏Uperf运行环境"
-echo "* 模块会附带安装asopt"
-echo "* "
-echo "* 极速模式请自备散热，删除温控体验更佳"
-echo "* 本模块与限频模块、部分优化模块冲突"
-echo "* 模块可能与第三方内核冲突"
-echo "* 请自行事先询问内核作者"
-echo "* 请不要破坏Uperf Game Turbo运行环境!!!"
-echo "* 请不要自行更改/切换CPU调速器!!!"
-echo "* "
-echo "* ❤️吟惋兮❤️"
-echo "- 正在为您安装Uperf Game Turbo❤️"
-echo "-----------------------------------------------------"
 echo "-----------------------------------------------------"
 echo "* Uperf URL: https://github.com/yc9559/uperf/"
 echo "* Uperf Game Turbo URL: https://github.com/yinwanxi/Uperf-Game-Turbo"
 echo "* Fork: qiukela4-rgb (HyperOS3-MTK Fix); original by Matt Yang / yinwanxi"
-echo "* Version: 1.52-hyperos3-mtk-fix (based on Uperf Game Turbo 1.52)"
+echo "* Version: 1.52-hyperos3-mtk-fix.2 (based on Uperf Game Turbo 1.52)"
 echo "* Please do not destroy the Uperf running environment"
 echo "* Please prepare for heat dissipation at fast mode"
 echo "* It is better to delete termal"
@@ -208,7 +192,7 @@ echo "* Fork maintained by qiukela4-rgb (HyperOS3-MTK Fix); original by Matt Yan
 echo "- Installing Uperf Game Turbo (HyperOS3-MTK Fix) for you"
 
 install_uperf
-#unlock_limit
+
 echo "* Uperf Game Turbo (HyperOS3-MTK Fix) 安装成功"
 echo "* Uperf Game Turbo (HyperOS3-MTK Fix) installed successfully"
 #install_corp

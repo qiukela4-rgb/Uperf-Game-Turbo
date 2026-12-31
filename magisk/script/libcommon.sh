@@ -57,7 +57,7 @@ mutate() {
 # $1:file path
 lock() {
     if [ -f "$1" ]; then
-        chown root:root "$p"
+        chown root:root "$1"
         chmod 0444 "$1"
     fi
 }
@@ -96,19 +96,32 @@ clear_panel() {
 }
 
 wait_until_login() {
-    # in case of /data encryption is disabled
-    while [ "$(getprop sys.boot_completed)" != "1" ]; do
+    # 最多等待 300 秒，避免 /sdcard 权限异常时无限循环
+    local i=0
+    while [ "$(getprop sys.boot_completed)" != "1" ] && [ "$i" -lt 300 ]; do
         sleep 1
+        i=$((i + 1))
     done
+    if [ "$i" -ge 300 ]; then
+        echo "wait_until_login: boot_completed timeout"
+        return 1
+    fi
 
     # we doesn't have the permission to rw "/sdcard" before the user unlocks the screen
     local test_file="/sdcard/Android/.PERMISSION_TEST"
+    i=0
     true >"$test_file"
-    while [ ! -f "$test_file" ]; do
+    while [ ! -f "$test_file" ] && [ "$i" -lt 300 ]; do
         true >"$test_file"
         sleep 1
+        i=$((i + 1))
     done
-    rm "$test_file"
+    if [ "$i" -ge 300 ]; then
+        echo "wait_until_login: sdcard permission timeout"
+        return 1
+    fi
+    rm -f "$test_file"
+    return 0
 }
 
 ###############################

@@ -23,11 +23,25 @@ BASEDIR="$(dirname $(readlink -f "$0"))"
 . $BASEDIR/libpowercfg.sh
 . $BASEDIR/libcgroup.sh
 
+# ============================================================
+# 厂商 Power/Thermal HAL 兼容开关
+# 1 = 保留厂商服务（HyperOS 3 / MTK mtkScnHanler 修复，默认）
+# 0 = 恢复上游行为：停止/杀死厂商 Power HAL、Thermal HAL 服务
+# 优先级：环境变量 > $USER_PATH/keep_vendor_power_hal 文件 > 默认 1
+# ============================================================
+UPERF_KEEP_VENDOR_POWER_HAL="${UPERF_KEEP_VENDOR_POWER_HAL:-$(cat "$USER_PATH/keep_vendor_power_hal" 2>/dev/null || echo 1)}"
+case "$UPERF_KEEP_VENDOR_POWER_HAL" in
+    0|1) ;;
+    *) UPERF_KEEP_VENDOR_POWER_HAL=1 ;;
+esac
+
 unify_cgroup() {
     # clear top-app
-    for p in $(cat /dev/cpuset/top-app/tasks); do
-        echo $p >/dev/cpuset/foreground/tasks
-    done
+    if [ -f /dev/cpuset/top-app/tasks ]; then
+        for p in $(cat /dev/cpuset/top-app/tasks); do
+            echo $p >/dev/cpuset/foreground/tasks
+        done
+    fi
 
     # unused
     rmdir /dev/cpuset/foreground/boost
@@ -174,8 +188,10 @@ disable_userspace_boost() {
     done
 
     # xiaomi perfservice
-    # [uperf-compat] stop vendor.perfservice
-    # [uperf-compat] stop miuibooster
+    if [ "$UPERF_KEEP_VENDOR_POWER_HAL" != "1" ]; then
+        stop vendor.perfservice
+        stop miuibooster
+    fi
     # stop vendor.miperf
 
     # brain service maybe not smart
@@ -185,45 +201,54 @@ disable_userspace_boost() {
     stop perfd 2>/dev/null
 
     # Qualcomm&MTK perfhal
-    # [uperf-compat] perfhal_stop
+    if [ "$UPERF_KEEP_VENDOR_POWER_HAL" != "1" ]; then
+        perfhal_stop
+    fi
 
     # libperfmgr
-    # [uperf-compat] stop vendor.power-hal-1-0
-    # [uperf-compat] stop vendor.power-hal-1-1
-    # [uperf-compat] stop vendor.power-hal-1-2
-    # [uperf-compat] stop vendor.power-hal-1-3
-    # [uperf-compat] stop vendor.power-hal-aidl
+    if [ "$UPERF_KEEP_VENDOR_POWER_HAL" != "1" ]; then
+        stop vendor.power-hal-1-0
+        stop vendor.power-hal-1-1
+        stop vendor.power-hal-1-2
+        stop vendor.power-hal-1-3
+        stop vendor.power-hal-aidl
+    fi
 }
 
 restart_userspace_boost() {
-    # Qualcomm&MTK perfhal
-    # [uperf-compat] perfhal_start
+    if [ "$UPERF_KEEP_VENDOR_POWER_HAL" != "1" ]; then
+        # Qualcomm&MTK perfhal
+        perfhal_start
 
-    # libperfmgr
-    # [uperf-compat] start vendor.power-hal-1-0
-    # [uperf-compat] start vendor.power-hal-1-1
-    # [uperf-compat] start vendor.power-hal-1-2
-    # [uperf-compat] start vendor.power-hal-1-3
-    # [uperf-compat] start vendor.power-hal-aidl
-    :
+        # libperfmgr
+        start vendor.power-hal-1-0
+        start vendor.power-hal-1-1
+        start vendor.power-hal-1-2
+        start vendor.power-hal-1-3
+        start vendor.power-hal-aidl
+    fi
 }
 
 disable_userspace_thermal() {
     # yes, let it respawn
-    # [uperf-compat] killall mi_thermald
+    if [ "$UPERF_KEEP_VENDOR_POWER_HAL" != "1" ]; then
+        killall mi_thermald
+    fi
     # prohibit mi_thermald use cpu thermal interface
     for i in 0 2 4 6 7; do
-        local maxfreq="$(cat /sys/devices/system/cpu/cpu$i/cpufreq/cpuinfo_max_freq)"
-        [ "$maxfreq" -gt "0" ] && lock_val "cpu$i $maxfreq" /sys/devices/virtual/thermal/thermal_message/cpu_limits
+        local maxfreq="$(cat /sys/devices/system/cpu/cpu$i/cpufreq/cpuinfo_max_freq 2>/dev/null)"
+        [ -n "$maxfreq" ] && [ "$maxfreq" -gt "0" ] && lock_val "cpu$i $maxfreq" /sys/devices/virtual/thermal/thermal_message/cpu_limits
     done
 }
 
 restart_userspace_thermal() {
     # yes, let it respawn
-    # [uperf-compat] killall mi_thermald
-    :
+    if [ "$UPERF_KEEP_VENDOR_POWER_HAL" != "1" ]; then
+        killall mi_thermald
+    fi
 }
 
+mkdir -p "$USER_PATH"
 clear_log
 exec 1>$LOG_FILE
 # exec 2>&1
@@ -260,7 +285,9 @@ BASEDIR="$(dirname "$(readlink -f "$0")")"
 
 if [ "$(is_mtk)" == "true" ]; then
    
-    # [uperf-compat] stop vendor.thermal-hal-2-0.mtk
+    if [ "$UPERF_KEEP_VENDOR_POWER_HAL" != "1" ]; then
+        stop vendor.thermal-hal-2-0.mtk
+    fi
 
     lock_val "0" /sys/module/mtk_core_ctl/parameters/policy_enable
 
@@ -283,7 +310,7 @@ if [ "$(is_mtk)" == "true" ]; then
         lock_val "0" /proc/gpufreq/gpufreq_aging_enable
         lock /sys/devices/system/cpu/sched/set_sched_isolation
         for i in $(seq 0 9); do
-            lock_val "0" "$CPU"/cpu"$i"/sched_load_boost
+            lock_val "0" "/sys/devices/system/cpu/cpu$i/sched_load_boost"
             lock_val "$i" /sys/devices/system/cpu/sched/set_sched_deisolation
         done
 
@@ -308,11 +335,17 @@ if [ "$(is_mtk)" == "true" ]; then
         lock_val "0" /sys/kernel/fpsgo/fbt/thrm_enable
         lock_val "300000" /sys/kernel/fpsgo/fbt/thrm_temp_th
     fi
-    # [uperf-compat] killall -9 vendor.mediatek.hardware.mtkpower@1.0-service
+    if [ "$UPERF_KEEP_VENDOR_POWER_HAL" != "1" ]; then
+        killall -9 vendor.mediatek.hardware.mtkpower@1.0-service
+    fi
 fi
 
 stop vendor_tcpdump
-# [uperf-compat] stop miuibooster
+if [ "$UPERF_KEEP_VENDOR_POWER_HAL" != "1" ]; then
+    stop miuibooster
+fi
 stop mcd_service
 
-# [uperf-compat] killall -9 mi_thermald
+if [ "$UPERF_KEEP_VENDOR_POWER_HAL" != "1" ]; then
+    killall -9 mi_thermald
+fi

@@ -1,5 +1,24 @@
 # 更新日志
 
+## 1.52-hyperos3-mtk-fix.2（维护修复）
+
+【修复】
+
+- ✅ 修复 `sdm210.json` 损坏导致 uperf 无法启动（重建为合法 JSON）
+- ✅ 修复 `mtd8300.json` 的 `meta.name` 复制错误
+- ✅ `perapp_powermode.txt` 默认档从 `performance` 改为 `balance`，避免新装用户全局高性能耗电
+- ✅ 统一 `config/` 与 `magisk/config/`，新增 `tools/sync_configs.py`
+- ✅ 修复 `lock()` 使用未定义 `$p`、`platform_special.sh` 使用未定义 `$CPU`
+- ✅ 修复 `wait_until_login()` 在 /sdcard 异常时的无限循环；安装备份改为时间戳
+- ✅ 修复 `miui_migt.sh` 缓存目录逻辑、`miui_check()` 版本判断
+- ✅ 删除顶层与 `script/` 重复的 14 个死文件
+- ✅ `[uperf-compat]` 改为 `UPERF_KEEP_VENDOR_POWER_HAL` 开关（默认保留厂商服务）
+- ✅ 新增 `tools/validate_configs.py` 配置校验器和 `tools/package_module.py` 打包器
+- ✅ 发布包默认排除 `system/vendor` 覆盖（避免清空 MTK Power HAL 场景表导致 mtkScnHanler 满核）
+- ✅ 修复安装脚本 `getevent` 在无人按键时无限阻塞
+- ✅ 修复 `version.json` 的 zipUrl（改为真实 release 资产地址）
+- ✅ 安装脚本移除旧版 Game Turbo 1.35 横幅
+
 ## Uperf-Game-Turbo1.52
 
 【更新内容】

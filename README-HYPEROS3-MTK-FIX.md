@@ -4,6 +4,8 @@
 
 本仓库是 [yinwanxi/Uperf-Game-Turbo](https://github.com/yinwanxi/Uperf-Game-Turbo)（基于 [yc9559/uperf](https://github.com/yc9559/uperf)）的一个 fork，用于修复在 **MediaTek MT6895（天玑 8100）+ HyperOS 3.0（Android 15）** 上启用 uperf 后 `mtkScnHanler` 线程 100% 单核死循环的问题。
 
+> 版本 **1.52-hyperos3-mtk-fix.2** 在此基础上做了配置与脚本质量修复，详见下方“v2 维护修复清单”。
+
 ## 问题现象
 
 启用 uperf 1.52 后：
@@ -36,11 +38,27 @@ killall mi_thermald
 
 ## 修改内容
 
-只修改 `magisk/script/powercfg_once.sh`：
+核心修改在 `magisk/script/powercfg_once.sh`：
 
-- 注释掉上述 MTK 电源/温控服务的启停与杀进程操作
+- 新增 `UPERF_KEEP_VENDOR_POWER_HAL` 开关，默认值为 `1`：保留厂商 Power/Thermal HAL，不再执行上述停止/杀进程操作
 - 保留 uperf 的全部用户态调频逻辑（触摸/滑动 Hint、频率表、cgroup、GPU/DDR 等）
-- `platform_special.sh` 未做改动
+- 如需恢复上游行为，把 `0` 写入 `/sdcard/Android/yc/uperf/keep_vendor_power_hal` 后重启，或设置同名环境变量
+- **发布 zip 默认排除 `system/vendor` 覆盖**（`powercontable.xml`、`powerscntbl.xml`、`power_app_cfg.xml` 和空的 `libthermalclient.so`），避免再次清空 MTK Power HAL 场景表；仅 `tools/package_module.py --with-vendor-overlay` 才生成带覆盖的调试包
+
+## v2 维护修复清单
+
+- 修复 `sdm210.json` 的 JSON 结构损坏（原文件 `msm8909` 平台会启动失败）
+- 修复 `mtd8300.json` 的 `meta.name`（原为 mtd8100 的复制残留）
+- `perapp_powermode.txt` 默认档从 `* performance` 改为 `* balance`
+- 统一 `config/` 与 `magisk/config/`，新增 `tools/sync_configs.py`
+- 修复 `libcommon.sh` 的 `lock()` 未定义 `$p`、`platform_special.sh`/`powercfg_once.sh` 的未定义 `$CPU`
+- 修复 `wait_until_login()` 的无限循环风险（300 秒上限），安装备份改为时间戳
+- 修复 `miui_migt.sh` 缓存目录先建后删的错误、`miui_check()` 的版本判断
+- 删除模块根目录与 `script/` 重复的 14 个死文件，避免改错文件
+- 新增 `tools/validate_configs.py`（配置静态校验）与 `tools/package_module.py`（模块打包）
+- 打包器默认生成“无 vendor 覆盖”的安全版，`--with-vendor-overlay` 仅用于调试
+- 修复 `setup.sh` 的 `getevent` 阻塞（安装时无人按键会卡死）
+- 修复 `version.json` 的 `zipUrl` 指向真实 release 资产
 
 ## 验证结果（MT6895 / HyperOS 3.0）
 
@@ -54,11 +72,15 @@ killall mi_thermald
 
 ## 安装
 
-按 [yinwanxi/Uperf-Game-Turbo](https://github.com/yinwanxi/Uperf-Game-Turbo) 的方式安装 uperf 模块，然后用本仓库的 `magisk/script/powercfg_once.sh` 替换模块目录内的同名文件，重启即可。
+1. 使用 Magisk / KernelSU 刷入 `dist/Uperf_Game_Turbo-1.52-hyperos3-mtk-fix.2.zip`
+2. 或只替换现有模块中的 `script/powercfg_once.sh`（注意是 `script/` 目录下的那份，不是模块根目录）
+3. 重启后检查 `/sdcard/Android/yc/uperf/uperf_log.txt` 与 `initsvc.log`
 
 ## 回退
 
-恢复原版 `magisk/script/powercfg_once.sh` 并重启，或创建 `/data/adb/modules/uperf/disable` 后重启。
+- 恢复原版 `script/powercfg_once.sh` 并重启；或
+- 保留本修复脚本，但创建 `/sdcard/Android/yc/uperf/keep_vendor_power_hal` 并写入 `0`（恢复上游停止/杀服务行为）；或
+- 创建 `/data/adb/modules/uperf/disable` 后重启，完全禁用模块。
 
 ## 说明
 

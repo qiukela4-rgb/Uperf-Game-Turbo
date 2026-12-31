@@ -31,7 +31,10 @@ chmod 755 /data/powercfg.sh
 chmod 755 /data/powercfg-base.sh
 echo "sh $SCRIPT_PATH/powercfg_main.sh \"\$1\"" >>/data/powercfg.sh
 
-wait_until_login
+if ! wait_until_login; then
+    echo "initsvc: wait_until_login failed, skip uperf startup"
+    exit 1
+fi
 
 sh $SCRIPT_PATH/powercfg_once.sh
 sh $SCRIPT_PATH/platform_special.sh

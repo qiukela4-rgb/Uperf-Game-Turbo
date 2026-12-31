@@ -46,6 +46,7 @@
           "plainFreq": 0.6,
           "freeFreq": 0.4
         }
+      ]
     },
     "sysfs": {
       "enable": true,
@@ -450,8 +451,7 @@
         "cpu.slowLimitPower": 999.0,
         "cpu.fastLimitPower": 999.0,
         "cpu.fastLimitCapacity": 999.0,
-                "cpu.margin": 1,
-
+        "cpu.margin": 1,
         "cpu.burst": 1.0
       },
       "idle": {
@@ -473,7 +473,7 @@
         "sched.scene": "boost"
       }
     },
-        "powersave": {
+    "powersave": {
       "*": {
         "cpu.latencyTime": 0.4,
         "cpu.slowLimitPower": 1.0,
@@ -524,8 +524,7 @@
         "cpu.slowLimitPower": 999.0,
         "cpu.fastLimitPower": 999.0,
         "cpu.fastLimitCapacity": 999.0,
-                "cpu.margin": 1,
-
+        "cpu.margin": 1,
         "cpu.burst": 1.0
       },
       "idle": {

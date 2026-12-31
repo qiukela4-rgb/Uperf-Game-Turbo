@@ -70,11 +70,13 @@ is_mtk() {
 }
 
 miui_check(){
-if [ "$(printf '%s\n' "90" "$(getprop ro.miui.ui.version.name)" | sort -V | head -n1)" = "90" ]; then
-  echo "true"
-else
-  echo "false"
-fi
+    # ro.miui.ui.version.name 存在即视为 MIUI/HyperOS，避免原 sort -V 比较在
+    # HyperOS 版本号（如 V816）上误判为 false
+    if [ -n "$(getprop ro.miui.ui.version.name)" ]; then
+        echo "true"
+    else
+        echo "false"
+    fi
 }
 
 _get_sm6150_type() {

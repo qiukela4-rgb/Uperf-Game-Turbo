@@ -26,10 +26,10 @@ hide_value() {
     umount "$1" 2>/dev/null
     c_path="/cache${1}"
     if [[ ! -f "$c_path" ]]; then
-      mkdir -p "$c_path"
-      rm -r "$c_path"
+      mkdir -p "$(dirname "$c_path")"
+      : > "$c_path"
     fi
-    chattr -i "$c_path"
+    chattr -i "$c_path" 2>/dev/null
     cp -f "$1" "$c_path"
     if [[ "$2" != "" ]]; then
       lock_value "$2" "$1"

@@ -19,29 +19,43 @@
 USER_PATH=/sdcard/Android/yc/uperf
 
 wait_until_login() {
-    # in case of /data encryption is disabled
-    while [ "$(getprop sys.boot_completed)" != "1" ]; do
+    # 最多等待 300 秒，避免 /sdcard 权限异常时无限循环
+    local i=0
+    while [ "$(getprop sys.boot_completed)" != "1" ] && [ "$i" -lt 300 ]; do
         sleep 1
+        i=$((i + 1))
     done
+    if [ "$i" -ge 300 ]; then
+        return 1
+    fi
 
     # we doesn't have the permission to rw "/sdcard" before the user unlocks the screen
     local test_file="/sdcard/Android/.PERMISSION_TEST"
+    i=0
     true >"$test_file"
-    while [ ! -f "$test_file" ]; do
+    while [ ! -f "$test_file" ] && [ "$i" -lt 300 ]; do
         true >"$test_file"
         sleep 1
+        i=$((i + 1))
     done
-    rm "$test_file"
+    if [ "$i" -ge 300 ]; then
+        return 1
+    fi
+    rm -f "$test_file"
+    return 0
 }
 
 on_remove() {
-    wait_until_login
+    # 等待失败时不删除用户配置，避免误删
+    wait_until_login || return 1
 
     # keep user perapp config
-    cp -af $USER_PATH/perapp_powermode.txt /sdcard/
-    rm -rf $USER_PATH
-    mkdir -p $USER_PATH
-    mv /sdcard/perapp_powermode.txt $USER_PATH/
+    if [ -f "$USER_PATH/perapp_powermode.txt" ]; then
+        cp -af "$USER_PATH/perapp_powermode.txt" /sdcard/
+        rm -rf "$USER_PATH"
+        mkdir -p "$USER_PATH"
+        mv /sdcard/perapp_powermode.txt "$USER_PATH/"
+    fi
 
     rm -f /data/powercfg*
 }

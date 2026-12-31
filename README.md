@@ -23,26 +23,21 @@
 
 ## 下载
 
-https://github.com/yinwanxi/Uperf-Game-Turbo/releases
+本 fork 的构建产物：`dist/Uperf_Game_Turbo-1.52-hyperos3-mtk-fix.2.zip`（默认安全版，已排除 `system/vendor` 覆盖，避免 MTK `mtkScnHanler` 满核）；上游原版见 [yinwanxi/Uperf-Game-Turbo/releases](https://github.com/yinwanxi/Uperf-Game-Turbo/releases)。
 
 ## 安装
 
-### Magisk方式
+### Magisk / KernelSU 方式
 
-1. 下载后通过Magisk Manager刷入，Magisk版本不低于18.0
-2. 重启后查看`/sdcard/Android/yc/uperf/uperf_log.txt`检查uperf是否正常自启动
+1. 使用 Magisk 或 KernelSU 刷入 `dist/Uperf_Game_Turbo-1.52-hyperos3-mtk-fix.2.zip`
+2. 重启后查看 `/sdcard/Android/yc/uperf/uperf_log.txt` 与 `initsvc.log`，确认 uperf 正常启动
 
 ### 手动安装
 
-1. 如果你的设备无法安装Magisk，并且已经获取到ROOT权限
-2. 下载后手动解压缩，例如解压缩到`/data/uperf`
-3. 修改`setup_uperf.sh`，`run_uperf.sh`，`initsvc_uperf.sh`权限为755
-4. 执行`setup_uperf.sh`完成安装，检查输出信息是否有报错
-5. 执行`run_uperf.sh`启动uperf，检查输出信息是否有报错
-6. 打开`/data/cache/injector.log`，检查sfanalysis注入是否成功
-7. 如果关联自启动到第三方APP，设置在开机完成后执行`run_uperf.sh`
-8. 如果关联自启动到系统启动脚本，插入`sh /data/uperf/initsvc_uperf.sh`
-9. 重启后查看`/sdcard/yc/uperf/uperf_log.txt`检查uperf是否正常自启动
+1. 解压模块 zip，把 `magisk/` 目录内的全部内容放到 `/data/adb/modules/uperf/`（保留 `META-INF/`）
+2. 确认 `script/setup.sh`、`script/initsvc.sh`、`bin/uperf` 具有可执行权限
+3. 重启设备，由 Magisk/KernelSU 的 `service.sh` 调用 `script/initsvc.sh` 完成初始化
+4. 检查 `/sdcard/Android/yc/uperf/uperf_log.txt` 与 `initsvc.log` 是否有报错
 
 ### 性能模式切换
 

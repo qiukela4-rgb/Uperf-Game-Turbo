@@ -64,7 +64,7 @@ if [ "$(is_mtk)" = "true" ]; then
         mask_val "" /sys/devices/system/cpu/sched/cpu_prefer
         mask_val "" /sys/devices/system/cpu/sched/set_sched_isolation
         for i in $(seq 0 9); do
-            mask_val "0" "$CPU"/cpu"$i"/sched_load_boost
+            mask_val "0" "/sys/devices/system/cpu/cpu$i/sched_load_boost"
             mask_val "$i" /sys/devices/system/cpu/sched/set_sched_deisolation
         done
         lock_val "0" /sys/devices/system/cpu/sched/hint_enable
@@ -99,16 +99,18 @@ else
         done
     done
 
-    MIN_PWRLVL=$(($(cat /sys/class/kgsl/kgsl-3d0/num_pwrlevels) - 1))
-    mask_val "$MIN_PWRLVL" /sys/class/kgsl/kgsl-3d0/default_pwrlevel
-    mask_val "$MIN_PWRLVL" /sys/class/kgsl/kgsl-3d0/min_pwrlevel
-    mask_val "0" /sys/class/kgsl/kgsl-3d0/thermal_pwrlevel
-    mask_val "0" /sys/class/kgsl/kgsl-3d0/bus_split
-    mask_val "0" /sys/class/kgsl/kgsl-3d0/force_bus_on
-    mask_val "0" /sys/class/kgsl/kgsl-3d0/force_clk_on
-    mask_val "0" /sys/class/kgsl/kgsl-3d0/force_no_nap
-    mask_val "0" /sys/class/kgsl/kgsl-3d0/force_rail_on
-    mask_val "0" /sys/class/kgsl/kgsl-3d0/throttling
+    if [ -f /sys/class/kgsl/kgsl-3d0/num_pwrlevels ]; then
+        MIN_PWRLVL=$(($(cat /sys/class/kgsl/kgsl-3d0/num_pwrlevels) - 1))
+        mask_val "$MIN_PWRLVL" /sys/class/kgsl/kgsl-3d0/default_pwrlevel
+        mask_val "$MIN_PWRLVL" /sys/class/kgsl/kgsl-3d0/min_pwrlevel
+        mask_val "0" /sys/class/kgsl/kgsl-3d0/thermal_pwrlevel
+        mask_val "0" /sys/class/kgsl/kgsl-3d0/bus_split
+        mask_val "0" /sys/class/kgsl/kgsl-3d0/force_bus_on
+        mask_val "0" /sys/class/kgsl/kgsl-3d0/force_clk_on
+        mask_val "0" /sys/class/kgsl/kgsl-3d0/force_no_nap
+        mask_val "0" /sys/class/kgsl/kgsl-3d0/force_rail_on
+        mask_val "0" /sys/class/kgsl/kgsl-3d0/throttling
+    fi
     mask_val "0" /proc/sys/walt/sched_boost
     mask_val "0" /sys/module/metis/parameters/cluaff_control
     mask_val "0" /sys/module/metis/parameters/mi_fboost_enable
