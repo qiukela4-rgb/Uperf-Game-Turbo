@@ -50,10 +50,10 @@ install_uperf() {
 
     local target
     local cfgname
-    target="$(getprop ro.board.platform)"
+    target="$(getprop ro.board.platform | tr '[:upper:]' '[:lower:]')"
     cfgname="$(get_config_name $target)"
     if [ "$cfgname" == "unsupported" ]; then
-        target="$(getprop ro.product.board)"
+        target="$(getprop ro.product.board | tr '[:upper:]' '[:lower:]')"
         cfgname="$(get_config_name $target)"
     fi
 

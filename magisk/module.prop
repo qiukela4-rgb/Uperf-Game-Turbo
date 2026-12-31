@@ -1,7 +1,7 @@
 id=uperf
 name=Uperf Game Turbo (HyperOS3-MTK Fix)
-version=1.52-hyperos3-mtk-fix.2
-versionCode=261231
+version=1.52-hyperos3-mtk-fix.3
+versionCode=261232
 author=qiukela4-rgb (fork); original by Matt Yang / yinwanxi
 description=Uperf Game Turbo 1.52 的 HyperOS 3.0 / MTK (MT6895) 兼容修复 fork，修复 mtkScnHanler 100% CPU 死循环。非官方版本。Fork of https://github.com/yinwanxi/Uperf-Game-Turbo
 ASOPT_VERSIONCODE=284

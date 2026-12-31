@@ -4,7 +4,7 @@
 
 本仓库是 [yinwanxi/Uperf-Game-Turbo](https://github.com/yinwanxi/Uperf-Game-Turbo)（基于 [yc9559/uperf](https://github.com/yc9559/uperf)）的一个 fork，用于修复在 **MediaTek MT6895（天玑 8100）+ HyperOS 3.0（Android 15）** 上启用 uperf 后 `mtkScnHanler` 线程 100% 单核死循环的问题。
 
-> 版本 **1.52-hyperos3-mtk-fix.2** 在此基础上做了配置与脚本质量修复，详见下方“v2 维护修复清单”。
+> 版本 **1.52-hyperos3-mtk-fix.3** 在此基础上做了配置与脚本质量修复，详见下方“v3/v2 维护修复清单”。
 
 ## 问题现象
 
@@ -60,6 +60,19 @@ killall mi_thermald
 - 修复 `setup.sh` 的 `getevent` 阻塞（安装时无人按键会卡死）
 - 修复 `version.json` 的 `zipUrl` 指向真实 release 资产
 
+## v3 perapp 兜底（仅 Scene 未启用时）
+
+- 新增 `magisk/script/perapp_watch.sh`，但**只作为 Scene 的兜底**：`com.omarea.vtools`（Scene）已安装且启用时 watcher 直接退出，不参与切档
+- 仅在 Scene 未安装/未启用时，watcher 才用 `/dev/cpuset/top-app/tasks` + `/proc/<pid>/cmdline` 扫描前台包名（不再每 2 秒 `dumpsys`）
+- 能力边界：只支持 `perapp_powermode.txt` 的**包名级**规则，不支持 Scene `powercfg.xml` 的 Activity 级映射、`igoned`/`standby`/`pedestal` 等模式
+- 2 个采样周期防抖；SoC ≥82°C 自动回 `balance`，降到 76°C 以下恢复
+- `service.sh` 启动 watcher；模块默认仍为 `* balance`，Scene 是主触发链路
+- 调试时可创建 `/sdcard/Android/yc/uperf/perapp_watch_force` 强制启用 watcher；生产不要创建
+- 恢复官方 1.52 完整兼容层：`libsysinfo` **202 条平台映射**、**126 份平台配置**
+- 恢复 `soc_model`、`sun/canoe/art/rk30sdk` 等分支；`sdm8g3q` 对应 SM8650Q 6 核机型
+- 通用版默认 `UPERF_KEEP_VENDOR_POWER_HAL=0`，不针对 MTK/HyperOS 3
+- 已知：`mtd1100`、`sdm650` 两个映射在官方 1.52 发布包中也没有对应配置
+
 ## 验证结果（MT6895 / HyperOS 3.0）
 
 | 项目 | 修改前 | 修改后 |
@@ -72,7 +85,7 @@ killall mi_thermald
 
 ## 安装
 
-1. 使用 Magisk / KernelSU 刷入 `dist/Uperf_Game_Turbo-1.52-hyperos3-mtk-fix.2.zip`
+1. 使用 Magisk / KernelSU 刷入 `dist/Uperf_Game_Turbo-1.52-hyperos3-mtk-fix.3.zip`
 2. 或只替换现有模块中的 `script/powercfg_once.sh`（注意是 `script/` 目录下的那份，不是模块根目录）
 3. 重启后检查 `/sdcard/Android/yc/uperf/uperf_log.txt` 与 `initsvc.log`
 

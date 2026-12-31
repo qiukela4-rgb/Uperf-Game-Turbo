@@ -497,7 +497,7 @@
                 "cpu.slowLimitPower": 1,
                 "cpu.fastLimitPower": 2,
                 "cpu.fastLimitCapacity": 15.0,
-                "cpu.margin": 0.22
+                "cpu.margin": 0.25
             },
             "idle": {
                 "cpu.baseSampleTime": 0.04,
@@ -505,19 +505,19 @@
                 "sched.scene": "idle"
             },
             "touch": {
-                "cpu.margin": 0.25,
+                "cpu.margin": 0.28,
                 "sched.scene": "touch"
             },
             "trigger": {
-                "cpu.margin": 0.3,
+                "cpu.margin": 0.33,
                 "sched.scene": "touch"
             },
             "gesture": {
-                "cpu.margin": 0.3,
+                "cpu.margin": 0.35,
                 "sched.scene": "touch"
             },
             "junk": {
-                "cpu.margin": 0.2,
+                "cpu.margin": 0.3,
                 "sched.scene": "touch"
             },
             "switch": {

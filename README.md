@@ -23,13 +23,18 @@
 
 ## 下载
 
-本 fork 的构建产物：`dist/Uperf_Game_Turbo-1.52-hyperos3-mtk-fix.2.zip`（默认安全版，已排除 `system/vendor` 覆盖，避免 MTK `mtkScnHanler` 满核）；上游原版见 [yinwanxi/Uperf-Game-Turbo/releases](https://github.com/yinwanxi/Uperf-Game-Turbo/releases)。
+本 fork 的构建产物：
+
+- 针对性版：`dist/Uperf_Game_Turbo-1.52-hyperos3-mtk-fix.3.zip`（默认安全版，已排除 `system/vendor` 覆盖，避免 MTK `mtkScnHanler` 满核）
+- 通用版：`dist/Uperf_Game_Turbo-1.52-generic-fix.3.zip`（非针对性，默认 `UPERF_KEEP_VENDOR_POWER_HAL=0`）
+
+上游原版见 [yinwanxi/Uperf-Game-Turbo/releases](https://github.com/yinwanxi/Uperf-Game-Turbo/releases)。
 
 ## 安装
 
 ### Magisk / KernelSU 方式
 
-1. 使用 Magisk 或 KernelSU 刷入 `dist/Uperf_Game_Turbo-1.52-hyperos3-mtk-fix.2.zip`
+1. 使用 Magisk 或 KernelSU 刷入 `dist/Uperf_Game_Turbo-1.52-hyperos3-mtk-fix.3.zip`
 2. 重启后查看 `/sdcard/Android/yc/uperf/uperf_log.txt` 与 `initsvc.log`，确认 uperf 正常启动
 
 ### 手动安装

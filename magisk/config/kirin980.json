@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "kirin980", 
-    "author": "yc@coolapk  ❤️吟惋兮❤️改"
+    "author": "yc@coolapk  ❤️吟惋兮❤️"
   }, 
   "modules": {
     "switcher": {
@@ -47,16 +47,16 @@
           "freeFreq": 0.6
         }, 
         {
-          "efficiency": 200, 
+          "efficiency": 260, 
           "nr": 2, 
-          "typicalPower": 1.16, 
+          "typicalPower": 2.5, 
           "typicalFreq": 2.0, 
           "sweetFreq": 1.7, 
           "plainFreq": 1.0, 
           "freeFreq": 0.7
         }, 
         {
-          "efficiency": 300, 
+          "efficiency": 280, 
           "nr": 2, 
           "typicalPower": 2.99, 
           "typicalFreq": 2.6, 

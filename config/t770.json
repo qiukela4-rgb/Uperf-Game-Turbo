@@ -42,8 +42,8 @@
           "nr": 4,
           "typicalPower": 0.35,
           "typicalFreq": 1.8,
-          "sweetFreq": 1.4,
-          "plainFreq": 1.2,
+          "sweetFreq": 1.6,
+          "plainFreq": 1.4,
           "freeFreq": 0.7
         },
         {
@@ -52,7 +52,7 @@
           "typicalPower": 1.5,
           "typicalFreq": 2.0,
           "sweetFreq": 1.7,
-          "plainFreq": 1.2,
+          "plainFreq": 1.4,
           "freeFreq": 1
         },
         {
@@ -445,7 +445,7 @@
       "fastLimitRecoverScale": 0.3,
       "predictThd": 0.3,
       "margin": 0.2,
-      "burst": 0.0,
+      "burst": 0.1,
       "guideCap": true,
       "limitEfficiency": false
     },
@@ -468,10 +468,10 @@
     "balance": {
       "*": {
         "cpu.latencyTime": 0.2,
-        "cpu.slowLimitPower": 2.0,
-        "cpu.fastLimitPower": 2.0,
+        "cpu.slowLimitPower": 3.0,
+        "cpu.fastLimitPower": 5.0,
         "cpu.fastLimitCapacity": 16.0,
-        "cpu.margin": 0.2
+        "cpu.margin": 0.25
       },
       "idle": {
         "cpu.baseSampleTime": 0.04,

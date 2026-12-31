@@ -19,6 +19,7 @@ assert_eq() {
 getprop() {
     case "$1" in
         ro.miui.ui.version.name) echo "V816.0.1.0" ;;
+        ro.soc.model) echo "SM8650Q" ;;
         *) echo "" ;;
     esac
 }
@@ -28,6 +29,7 @@ getprop() {
 
 assert_eq "$(get_config_name mt6895)" "mtd8100" "mt6895 -> mtd8100"
 assert_eq "$(get_config_name msm8909)" "sdm210" "msm8909 -> sdm210"
+assert_eq "$(get_config_name pineapple)" "sdm8g3q" "pineapple + SM8650Q -> sdm8g3q"
 assert_eq "$(get_config_name definitely-not-a-soc)" "unsupported" "unknown -> unsupported"
 assert_eq "$(miui_check)" "true" "HyperOS version detected as MIUI/HyperOS"
 

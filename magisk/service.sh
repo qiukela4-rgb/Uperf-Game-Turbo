@@ -26,4 +26,15 @@ crash_recuser() {
 }
 
 (crash_recuser &)
+
+# HyperOS 3 上 uperf 内部 perapp 偶发不触发，先启动前台应用监听作为兜底。
+# initsvc.sh 里的 uperf_start 可能长期不返回，watcher 必须在它之前启动。
+if [ -f "$BASEDIR/script/perapp_watch.sh" ] && [ ! -e "$BASEDIR/disable" ]; then
+    if command -v setsid >/dev/null 2>&1; then
+        setsid sh "$BASEDIR/script/perapp_watch.sh" >/dev/null 2>&1 &
+    else
+        ( sh "$BASEDIR/script/perapp_watch.sh" >/dev/null 2>&1 & )
+    fi
+fi
+
 sh $BASEDIR/script/initsvc.sh

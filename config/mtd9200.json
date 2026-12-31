@@ -56,7 +56,7 @@
                     "freeFreq": 0.7
                 },
                 {
-                    "efficiency": 500,
+                    "efficiency": 450,
                     "nr": 1,
                     "typicalPower": 3.0,
                     "typicalFreq": 3.05,
@@ -607,6 +607,22 @@
             "switch": {
                 "sched.scene": "boost"
             }
+        },
+                "crazy": {
+            "*": {
+                "cpu.latencyTime": 0.0,
+                "cpu.slowLimitPower": 999.0,
+                "cpu.fastLimitPower": 999.0,
+                "cpu.fastLimitCapacity": 999.0,
+                "cpu.margin": 1.0,
+                "cpu.burst": 1.0
+            },
+            "idle": {},
+            "touch": {},
+            "trigger": {},
+            "gesture": {},
+            "junk": {},
+            "switch": {}
         }
     }
 }

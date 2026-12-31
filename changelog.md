@@ -1,5 +1,19 @@
 # 更新日志
 
+## 1.52-hyperos3-mtk-fix.3（perapp 修复）
+
+【修复】
+
+- ✅ 新增 `script/perapp_watch.sh`，仅作为 Scene 未安装/未启用时的兜底；Scene 启用时不启动
+- ✅ 兜底使用 `/dev/cpuset/top-app/tasks` 扫描，避免每 2 秒 `dumpsys`；支持包名级规则
+- ✅ 2 个采样周期防抖；SoC ≥82°C 回 `balance`，降到 76°C 恢复
+- ✅ 保留 `perapp_watch_force` 调试开关；模块默认仍为 `* balance`，Scene 是主触发链路
+- ✅ 恢复官方 1.52 完整兼容层：`libsysinfo` 202 条平台映射、126 份平台配置
+- ✅ 恢复 `soc_model`、`sun/canoe/art/rk30sdk` 等平台分支；保留 `sdm8g3q` 6 核配置
+- ✅ 修复 `t310.json` 的 `gtmain.touch` 引用不存在的 `c2`
+- ✅ `setup.sh` 恢复 `ro.board.platform` / `ro.product.board` 大小写归一化
+- ✅ 新增通用版资产，默认 `UPERF_KEEP_VENDOR_POWER_HAL=0`，面向非 MTK/HyperOS 设备
+
 ## 1.52-hyperos3-mtk-fix.2（维护修复）
 
 【修复】

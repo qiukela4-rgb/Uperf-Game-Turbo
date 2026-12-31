@@ -25,11 +25,13 @@ BASEDIR="$(dirname $(readlink -f "$0"))"
 
 # ============================================================
 # 厂商 Power/Thermal HAL 兼容开关
-# 1 = 保留厂商服务（HyperOS 3 / MTK mtkScnHanler 修复，默认）
-# 0 = 恢复上游行为：停止/杀死厂商 Power HAL、Thermal HAL 服务
-# 优先级：环境变量 > $USER_PATH/keep_vendor_power_hal 文件 > 默认 1
+# 1 = 保留厂商服务（HyperOS 3 / MTK mtkScnHanler 修复，针对性版本默认）
+# 0 = 恢复上游行为：停止/杀死厂商 Power HAL、Thermal HAL 服务（通用版本默认）
+# 优先级：环境变量 > $USER_PATH/keep_vendor_power_hal 文件 > 版本默认值
 # ============================================================
-UPERF_KEEP_VENDOR_POWER_HAL="${UPERF_KEEP_VENDOR_POWER_HAL:-$(cat "$USER_PATH/keep_vendor_power_hal" 2>/dev/null || echo 1)}"
+KEEP_VENDOR_DEFAULT=1
+[ -f "$SCRIPT_PATH/generic_variant" ] && KEEP_VENDOR_DEFAULT=0
+UPERF_KEEP_VENDOR_POWER_HAL="${UPERF_KEEP_VENDOR_POWER_HAL:-$(cat "$USER_PATH/keep_vendor_power_hal" 2>/dev/null || echo "$KEEP_VENDOR_DEFAULT")}"
 case "$UPERF_KEEP_VENDOR_POWER_HAL" in
     0|1) ;;
     *) UPERF_KEEP_VENDOR_POWER_HAL=1 ;;
